@@ -47,7 +47,7 @@ public class EvangelismAction implements GameAction {
         String message = action.apply(this, status); 
 
         // 3. 進行度を更新
-        status.advanceEvangelismStep(); 
+        status.advanceEvangelismCount(); 
         
         // 4. 5回目が終わった直後（stepが6になった瞬間）のメッセージを付与
         if (status.getEvangelismStep() == 6) {
@@ -61,8 +61,8 @@ public class EvangelismAction implements GameAction {
     // ここで資金や体力の増減ロジックを記述します
 
     private String executeStep1(GameStatus status) {
-        status.setMoney(status.getMoney()-20000000); // 2000万円消費
-        return "布教活動の第一段階を開始。初期投資として2,000万円を消費しました。";
+        status.changeMoney(-5000);; // 2000万円消費
+        return "正大師いわく、「真理党を結成、衆議院選に出馬し、日本の未来を考えてみてはどうでしょうか。」";
     }
 
     private String executeStep2(GameStatus status) {

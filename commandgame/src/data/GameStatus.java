@@ -1,28 +1,37 @@
 package data;
 /**
  * 状態を保持・管理するクラス
+ * セーブロードのためシリアライズから実装
  */
 
+import java.io.Serializable;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.Locale;
 
-public class GameStatus {
+public class GameStatus implements Serializable {
+	// 保険
+	private static final long serialVersionUID = 1L;
+	
 	// 表示するフィールド
 	private LocalDate currentDate = LocalDate.of(1986, 11, 1);	// 日付
-	private int hp = 100;			// 体力
-	private String health = "健康";	// 健康状態※Enumにするべきだとおもう
+	private int hp = MAX_HP;			// 体力
+	private HealthStatus healthStatus = HealthStatus.HEALTHY;	// 健康状態
 	private int followers = 1000;	// 信者数
 	private int shopCount = 0;		// 店舗数
 	private int facilityCount = 0;	// 施設数
-	private long money = 400000000;	// 資金
+	private long money = 40000;	// 資金
 	
 	// 内部ステータスフィールド
 	private int trainingStep = 0;		// 修行進行度
 	private int evangelismStep = 1;		// 布教活動進行度
 	private int initiationStep = 1;		// イニシエーション進行度
-	private int investmentStep = 0;		// 投資進行度
+	private int investmentStep = 1;		// 投資進行度
 	private int EndingFlag = 0;			// マルチエンディング管理フラグ
+	public static final int MAX_HP = 100; // 最大HP
+    public static final int MIN_HP = 0; // 最小HP
+    private static final int INCOME_PER_SHOP = 70;  // インカム70万
+    private static final int INCOME_PER_FACILITY = 80; // インカム80万
 	
 //	// コンストラクタ
 //	public GameStatus(LocalDate currentDate, int hp, String health, int followers, int shopCount, int facilityCount,
@@ -49,18 +58,32 @@ public class GameStatus {
 		this.currentDate = currentDate;
 	}
 	
+	public int getCurrentYear() {
+		return this.currentDate.getYear();
+	}
+	
+	public int getCurrentMonth() {
+		return this.currentDate.getMonthValue();
+	}
+	
 	public int getHp() {
 		return hp;
 	}
+	// クランプ処理
 	public void setHp(int hp) {
-		this.hp = hp;
+		int clampedHp = Math.max(MIN_HP, hp);
+		clampedHp = Math.min(MAX_HP, clampedHp);
+		this.hp = clampedHp;
+		if (this.hp >= 92) {
+            this.healthStatus = HealthStatus.HEALTHY;
+        }
 	}
 	
-	public String getHealth() {
-		return health;
+	public HealthStatus getHealthStatus() {
+		return healthStatus;
 	}
-	public void setHealth(String health) {
-		this.health = health;
+	public void setHealthStatus(HealthStatus healthStatus) {
+		this.healthStatus = healthStatus;
 	}
 	
 	public int getFollowers() {
@@ -134,14 +157,14 @@ public class GameStatus {
 	public String toString() {
 		NumberFormat nf = NumberFormat.getNumberInstance(Locale.JAPAN);
 		return "【現在のステータス】\n" + "日付：" + this.currentDate + "\n体力：" 
-	+ this.hp + "\n状態：" + this.health + "\n信者数：" + this.followers
+	+ this.hp + "\n状態：" + this.healthStatus.getDisplayStatus() + "\n信者数：" + this.followers
 				+ "\n店舗：" +  this.shopCount + "\n施設：" + facilityCount + 
-				"\n資金：" + nf.format(this.money) + "円";
+				"\n資金：" + nf.format(this.money) + "万円";
 		
 	}
 	
 	// 布教活動進行度更新(状態の保持管理はGameStatusの責任範疇のため)
-	public void advanceEvangelismStep() {
+	public void advanceEvangelismCount() {
         // ステップをインクリメント
         this.evangelismStep++;
     }
@@ -150,8 +173,9 @@ public class GameStatus {
 	public void addFollowers(int i) {
 		this.followers += i;
 	}
-
-	public void changeMoney(int i) {
+	
+	// 資金増減
+	public void changeMoney(long i) {
 		this.money += i;
 	}
 	
@@ -160,7 +184,33 @@ public class GameStatus {
 		this.initiationStep++;
 	}
 	
+	// 投資進行度更新(状態の保持管理はGameStatusの責任範疇のため)
+	public void advanceInvestmentActionCount() {
+		this.investmentStep++;
+	}
 
+	// 日付進行
+	public void advanceDate() {
+        this.currentDate = this.currentDate.plusMonths(1).withDayOfMonth(1);
+    }
+	
+	// ターン開始時に店舗・施設数で資金が増える
+	public void applyPassiveIncome() {
+		int totalIncome = 
+				this.shopCount * INCOME_PER_SHOP +
+				this.facilityCount * INCOME_PER_FACILITY;
+		changeMoney(totalIncome);
+	}
+	
+	// 店舗増減
+	public void addStores(int i) {
+		this.shopCount += i;
+	}
+	
+	// 施設増減
+		public void addFacilities(int i) {
+			this.facilityCount += i;
+		}
 
 	
 

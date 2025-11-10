@@ -3,7 +3,7 @@ package logic;
 import data.GameStatus;
 
 /**
- * 行動のインターフェース
+ * すべての行動が実装すべきインターフェース
  */
 
 public interface GameAction {
